@@ -18,6 +18,8 @@
 
 关闭文档前核对实际路径、修改状态和所有权。相同 basename、不同目录的文件容易被错误关闭/复用；不要使用“关闭所有文档”清理用户会话。
 
+**隐藏文档的排查。** 本机 2024 SP0.1 曾在隐藏零件上得到空的 `CreateLine` 返回值，随后 `InsertSketch` 出现 COM 异常。先在任务自有的可见小样上核对活动文档、基准面选择、活动草图和首条线段，再决定是否恢复批量生成。仅预加载引用件时可单独验证隐藏打开。不要把一处异常推广成所有 SolidWorks 版本都不能隐藏文档。
+
 ## 完整解析装配
 
 SW2024 实测 `OpenDoc6` 装配类型为 2，选项 `1 | 64` 为 Silent 和 OverrideDefaultLoadLightweight；**不包含** LoadLightweight 位。打开后激活，再调用 `ResolveAllLightWeightComponents(False)`。这个接口的返回码不是 Python 布尔成功值；本例返回 0 时全部引用实际可解析。
@@ -51,6 +53,18 @@ resolve_code = m.ResolveAllLightWeightComponents(False)
 
 位置验证至少检查轴向、接触面和实例数量；矩阵读回相同不能证明机械位置正确。给变换检查使用与项目尺寸/公差相称的容差。
 
+**本机动态 COM 的替代写法。** 若 `GetMathUtility().CreateTransform` 报“找不到成员”，对已解除固定且尚无配合的新组件，可复用其现有变换。下例沿用基础技能的 `VARIANT`、`pythoncom`，输入为上述 16 项数组。赋值后另取 `component.Transform2.ArrayData`，分别检查方向、平移和比例，求解后再读一次。
+
+```python
+pose = component.Transform2
+if pose is None:
+    raise RuntimeError("该实例没有可用变换")
+pose.ArrayData = VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, list(values))
+component.Transform2 = pose
+```
+
+在根装配中给子装配内部零件加配合时，先从目标子装配实例的 `GetChildren` 找到正确零件实例，再用其 `GetCorresponding` 映射面。筛选圆柱面和端面时同时核对轴向、轴心及半径或端面坐标。同半径孔有多个时，仅凭面积最大可能选到别的轴。配合后核对实例路径和端面是否仍贴合。
+
 ## 原生草图和特征
 
 同一个中文 SolidWorks 环境中 COM 成员可能表现为属性，使用 `get_com_member`，不默认所有 `Get...` 都可直接调用。void API 不以返回 `False` 判失败；错误码和 by-ref/out 容器按实际绑定解包。
@@ -60,6 +74,8 @@ resolve_code = m.ResolveAllLightWeightComponents(False)
 在明确需要精确位置、避免推理吸附的自动绘制阶段暂设 `SketchManager.AddToDB=True`，结束恢复原值。已有圆孔扩孔时自动吸附会把新圆重新吸回旧圆，切除无新增材料而失败；不要扩大无关外形“绕过”失败。
 
 中面拉伸、双向切除和偏移起点的长参数调用先核实端条件、深度是否为半深度及偏移方向。特征返回非空后还要检查体积/孔位变化及错误。对本来不该相交的切除，提前判定“无需切除”，不要吞掉所有 `None`。
+
+**中面通孔回归样例。** 在本机 SW2024 SP0.1 中，草图位于 16 mm 厚刀盘中面时，`FeatureCut4` 的 `Sd=True, T1=9` 曾只切半厚，特征本身未报错。该件用 `Sd=False, T1=T2=1` 双向贯穿后，外径 208、内孔 96、8 个独立 Ø13 通孔的净体积为 `π × (104² − 48² − 8 × 6.5²) × 16 ≈ 410870.054 mm³`。新模型先用已知厚度的小样验证端条件。等厚板上无交叠的新圆孔可按截面积乘实际材料厚度核对去除量，并查两侧开口及孔位。阶梯孔、已有空腔或邻近多实体时按实际穿越区间与切除范围核对，不能套用整板厚度。
 
 放样实测注意：轮廓按次序以 mark 1 选择；偏置平面返回对象可能不暴露 `GetFeature`，可记录创建前后特征树并定位新 `RefPlane`；sketch 包装的 feature 为空时可同样定位新增 `ProfileFeature`。不要盲取已有同名或最后一项替代新建验证。
 

@@ -48,6 +48,8 @@ git clone https://github.com/syjiaaaan/solidworks-native-design.git "%USERPROFIL
 | 文件 | 内容 |
 |---|---|
 | `SKILL.md` | 主流程：设计约定、实施路径、续作与完成条件 |
+| `references/resume.md` | 中断、切号或已有工程的续作：核对进度、保留已验证工作、限制重做范围 |
+| `scripts/check_checkpoint.py` | 只读比对检查报告里列出的 CAD 文件 SHA-256（仅标准库，不调 COM） |
 | `references/session-and-api.md` | 单会话串行、卡死恢复、完整解析装配、变换坐标、原生特征 API 坑点 |
 | `references/design-and-connections.md` | 接口先行、缺陷诊断表、螺栓/销轴、圆角倒角、补全传动 |
 | `references/validation-and-delivery.md` | 特征状态检查、原生实体干涉检查、导出、迁移与打包校验 |
