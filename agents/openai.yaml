@@ -1,0 +1,4 @@
+interface:
+  display_name: "SolidWorks 原生设计与装配修复"
+  short_description: "从原生零件建模到机械连接修复、实体干涉验证和完整可迁移交付"
+  default_prompt: "使用 $solidworks-native-design，在现有模型基础上完成 SolidWorks 设计，并验证连接、干涉和交付文件。"
