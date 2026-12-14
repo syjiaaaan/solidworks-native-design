@@ -41,6 +41,8 @@ git clone https://github.com/syjiaaaan/solidworks-native-design.git "%USERPROFIL
 
 也可以用在已有模型上：“在现有 SLDASM 上补全传动并修复干涉”。
 
+**想复现案例？** [examples/rotary-tiller](examples/rotary-tiller/) 里有案例原版的 3 张 AI 参考图，下载后按上面的话发给 AI 即可。
+
 ## 文件结构
 
 | 文件 | 内容 |
@@ -51,6 +53,7 @@ git clone https://github.com/syjiaaaan/solidworks-native-design.git "%USERPROFIL
 | `references/validation-and-delivery.md` | 特征状态检查、原生实体干涉检查、导出、迁移与打包校验 |
 | `references/validated-case.md` | 旋耕机案例的实测数据与适用边界 |
 | `agents/openai.yaml` | Codex 界面显示名和默认提示（其他客户端忽略） |
+| `examples/rotary-tiller/` | 旋耕机案例的 3 张 AI 参考图 |
 
 ## 适用边界
 
